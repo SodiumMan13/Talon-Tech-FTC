@@ -28,11 +28,11 @@ public class MoveAllMotors extends LinearOpMode {
 
         // 3. This runs the exact second you press Play on the Driver Station
         while (opModeIsActive()) {
-            Intake.setPower(1);
+            Intake.setPower(0);
             //Positive is correct direction for intake and shooter
-            RightBack.setPower(0);
-            LeftBack.setPower(0);
-            Shooter.setPower(1);
+            RightBack.setPower(1);
+            LeftBack.setPower(1);
+            Shooter.setPower(0);
 
             telemetry.addData("Status", "Motors are running at 60% power!");
             telemetry.update();
