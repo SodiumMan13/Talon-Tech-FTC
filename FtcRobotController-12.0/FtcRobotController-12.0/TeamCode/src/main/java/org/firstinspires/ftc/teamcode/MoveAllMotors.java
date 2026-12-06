@@ -14,7 +14,6 @@ public class MoveAllMotors extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        // 1. Link hardware names to your robot configuration
         Intake  = hardwareMap.get(DcMotor.class, "Intake");
         RightBack = hardwareMap.get(DcMotor.class, "RightBack");
         LeftBack = hardwareMap.get(DcMotor.class, "LeftBack");
@@ -23,10 +22,8 @@ public class MoveAllMotors extends LinearOpMode {
         telemetry.addData("Status", "Initialized. Press Play to move immediately!");
         telemetry.update();
 
-        // 2. Wait for driver to press INIT, but skip waiting for PLAY or joystick input
         waitForStart();
 
-        // 3. This runs the exact second you press Play on the Driver Station
         while (opModeIsActive()) {
             Intake.setPower(0);
             //Positive is correct direction for intake and shooter
@@ -38,7 +35,6 @@ public class MoveAllMotors extends LinearOpMode {
             telemetry.update();
         }
 
-        // Stop motors when OpMode ends
         Intake.setPower(0);
         RightBack.setPower(0);
         LeftBack.setPower(0);
