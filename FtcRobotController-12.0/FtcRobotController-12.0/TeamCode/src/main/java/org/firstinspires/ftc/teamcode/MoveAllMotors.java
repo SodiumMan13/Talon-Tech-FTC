@@ -11,6 +11,8 @@ public class MoveAllMotors extends LinearOpMode {
     private DcMotor RightBack = null;
     private DcMotor LeftBack = null;
     private DcMotor Intake = null;
+    private DcMotor LeftFront = null;
+    private DcMotor RightFront = null;
 
     @Override
     public void runOpMode() {
@@ -18,6 +20,8 @@ public class MoveAllMotors extends LinearOpMode {
         RightBack = hardwareMap.get(DcMotor.class, "RightBack");
         LeftBack = hardwareMap.get(DcMotor.class, "LeftBack");
         Shooter  = hardwareMap.get(DcMotor.class, "Shooter");
+        LeftFront = hardwareMap.get(DcMotor.class, "LeftFront");
+        RightFront = hardwareMap.get(DcMotor.class, "RightFront");
 
         telemetry.addData("Status", "Initialized. Press Play to move immediately!");
         telemetry.update();
@@ -25,13 +29,14 @@ public class MoveAllMotors extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            Intake.setPower(0);
+            Intake.setPower(1);
             //Positive is correct direction for intake and shooter
-            RightBack.setPower(1);
-            LeftBack.setPower(1);
+            RightBack.setPower(0);
+            LeftBack.setPower(0);
             Shooter.setPower(0);
-
-            telemetry.addData("Status", "Motors are running at 60% power!");
+            LeftFront.setPower(.3);
+            RightFront.setPower(.3);
+            telemetry.addData("Status", "Motors are running!");
             telemetry.update();
         }
 
@@ -39,5 +44,6 @@ public class MoveAllMotors extends LinearOpMode {
         RightBack.setPower(0);
         LeftBack.setPower(0);
         Shooter.setPower(0);
+        LeftFront.setPower(0);
     }
 }

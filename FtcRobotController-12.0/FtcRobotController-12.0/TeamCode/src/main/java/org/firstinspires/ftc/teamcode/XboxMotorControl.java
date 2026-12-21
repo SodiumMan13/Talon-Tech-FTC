@@ -14,6 +14,8 @@ public class XboxMotorControl extends LinearOpMode {
     private DcMotor RightBack;
     private DcMotor Shooter;
     private DcMotor Intake;
+    private DcMotor LeftFront;
+    private DcMotor RightFront;
 
     @Override
     public void runOpMode() {
@@ -21,6 +23,8 @@ public class XboxMotorControl extends LinearOpMode {
         RightBack = hardwareMap.get(DcMotor.class, "RightBack");
         Shooter = hardwareMap.get(DcMotor.class, "Shooter");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
+        LeftFront = hardwareMap.get(DcMotor.class, "LeftFront");
+        RightFront = hardwareMap.get(DcMotor.class, "RightFront");
 
         // Reverse right-side motors if mounted opposite to left-side motors
         RightBack.setDirection(DcMotor.Direction.REVERSE);
@@ -41,23 +45,26 @@ public class XboxMotorControl extends LinearOpMode {
             double turn = gamepad1.left_stick_x;
 
 
-            double leftBackPower = drive + turn;
-            double rightBackPower = drive - turn;
+            double leftPower = drive + turn;
+            double rightPower = drive - turn;
 
-            double maxPower = Math.max(Math.abs(leftBackPower), Math.abs(rightBackPower));
+            double maxPower = Math.max(Math.abs(leftPower), Math.abs(rightPower));
             if (maxPower > 1.0) {
-                leftBackPower /= maxPower;
-                rightBackPower /= maxPower;
+                leftPower /= maxPower;
+                rightPower /= maxPower;
             }
 
-            LeftBack.setPower(leftBackPower);
-            RightBack.setPower(rightBackPower);
+            LeftBack.setPower(leftPower);
+            LeftFront.setPower(leftPower);
+            RightBack.setPower(rightPower);
+            RightFront.setPower(rightPower);
 
             if (gamepad1.right_bumper) {
                 shootBall();
+                sleep(50);            }
             if (gamepad1.left_bumper) {
                 inTake();
-            }
+                sleep(50);
             }
         }
     }
@@ -66,7 +73,7 @@ public class XboxMotorControl extends LinearOpMode {
     public void shootBall() {
         if (!shooter_on) {
             shooter_on = true;
-            Shooter.setPower(1);
+            Shooter.setPower(0.8);
         }
         else if (shooter_on) {
             shooter_on = false;
