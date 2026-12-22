@@ -44,7 +44,10 @@ public class AutonomousMode extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            
+            driveStraight(0.5, 24.0, 4.0);
+            strafe(0.5, 18.0, 4.0);
+            turnDegrees(0.4, 90.0, 3.0);
+            driveStraight(0.5, -12.0, 3.0);
         }
     }
 
@@ -56,6 +59,11 @@ public class AutonomousMode extends LinearOpMode {
     public void strafe(double speed, double rightInches, double timeoutSec) {
         int ticks = (int) Math.round(rightInches * TICKS_PER_INCH * STRAFE_MULTIPLIER);
         moveByTicks(speed, -ticks, ticks, ticks, -ticks, timeoutSecs);
+    }
+
+    public void turnDegrees(double speed, double clockwiseDegrees, double timeoutSec) {
+        int ticks = (ing) Math.round(clockwiseDegrees * INCHES_PER_DEGREE * TICKS_PER_INCH);
+        moveByTicks(speed, ticks, -ticks, ticks, -ticks, timeoutSec);
     }
 
     private void moveByTicks(double speed, int flTicks, int frTicks, int blTicks, int brTicks, double timeoutSec) {
