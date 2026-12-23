@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "Xbox Motor Control", group = "Drive")
 public class XboxMotorControl extends LinearOpMode {
@@ -17,6 +18,12 @@ public class XboxMotorControl extends LinearOpMode {
     private DcMotor LeftFront;
     private DcMotor RightFront;
 
+    private boolean shooter_on = false;
+    private boolean intake_on = false;
+
+    private boolean lastRightStickY = false;
+    private boolean lastRightStickX = false;
+
     @Override
     public void runOpMode() {
         LeftBack = hardwareMap.get(DcMotor.class, "LeftBack");
@@ -28,7 +35,7 @@ public class XboxMotorControl extends LinearOpMode {
 
         // Reverse right-side motors if mounted opposite to left-side motors
         RightBack.setDirection(DcMotor.Direction.REVERSE);
-        LeftBack.setDirection(DcMotor.Direction.REVERSE);
+        LeftBack.setDirection(DcMotor.Direction.FORWARD);
 
         LeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -62,33 +69,39 @@ public class XboxMotorControl extends LinearOpMode {
             RightBack.setPower(rightPower);
             RightFront.setPower(rightPower);
 
-            if (gamepad1.right_bumper) {
+            // Single press / rising-edge detection for shooter
+            boolean currentRightStickY = gamepad1.right_stick_y > 0.5;
+            if (currentRightStickY && !lastRightStickY) {
                 shootBall();
-                sleep(50);            }
-            if (gamepad1.left_bumper) {
+            }
+            lastRightStickY = currentRightStickY;
+
+            // Single press / rising-edge detection for intake
+            boolean currentRightStickX = gamepad1.right_stick_x > 0.5;
+            if (currentRightStickX && !lastRightStickX) {
                 inTake();
-                sleep(50);
+            }
+            lastRightStickX = currentRightStickX;
             }
         }
-    }
-    private boolean shooter_on = false;
-    private boolean intake_on = false;
+
     public void shootBall() {
         if (!shooter_on) {
             shooter_on = true;
             Shooter.setPower(0.8);
         }
-        else if (shooter_on) {
+        else {
             shooter_on = false;
             Shooter.setPower(0);
         }
     }
+
     public void inTake() {
         if (!intake_on) {
             intake_on = true;
             Intake.setPower(1);
         }
-        else if (intake_on) {
+        else {
             intake_on = false;
             Intake.setPower(0);
         }

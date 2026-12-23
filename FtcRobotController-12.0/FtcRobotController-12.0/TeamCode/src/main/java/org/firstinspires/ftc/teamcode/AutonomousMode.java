@@ -53,16 +53,16 @@ public class AutonomousMode extends LinearOpMode {
 
     public void driveStraight(double speed, double inches, double timeoutSec) {
         int ticks = (int) Math.round(inches * TICKS_PER_INCH);
-        moveByTicks(speed, ticks, ticks, ticks, timeoutSec);
+        moveByTicks(speed, ticks, ticks, ticks, ticks, timeoutSec);
     }
 
     public void strafe(double speed, double rightInches, double timeoutSec) {
         int ticks = (int) Math.round(rightInches * TICKS_PER_INCH * STRAFE_MULTIPLIER);
-        moveByTicks(speed, -ticks, ticks, ticks, -ticks, timeoutSecs);
+        moveByTicks(speed, -ticks, ticks, ticks, -ticks, timeoutSec);
     }
 
     public void turnDegrees(double speed, double clockwiseDegrees, double timeoutSec) {
-        int ticks = (ing) Math.round(clockwiseDegrees * INCHES_PER_DEGREE * TICKS_PER_INCH);
+        int ticks = (int) Math.round(clockwiseDegrees * INCHES_PER_DEGREE * TICKS_PER_INCH);
         moveByTicks(speed, ticks, -ticks, ticks, -ticks, timeoutSec);
     }
 
