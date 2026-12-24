@@ -7,16 +7,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "Xbox Motor Control", group = "Drive")
 public class XboxMotorControl extends LinearOpMode {
-    private static final double TRIGGER_THRESHOLD = 0.05;
-    private static final double SHOOTER_POWER = 1.0;
-    private static final double INTAKE_POWER = 0.8;
 
-    private DcMotor LeftBack;
-    private DcMotor RightBack;
     private DcMotor Shooter;
     private DcMotor Intake;
-    private DcMotor LeftFront;
-    private DcMotor RightFront;
 
     private boolean shooter_on = false;
     private boolean intake_on = false;
@@ -26,23 +19,23 @@ public class XboxMotorControl extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        LeftBack = hardwareMap.get(DcMotor.class, "LeftBack");
-        RightBack = hardwareMap.get(DcMotor.class, "RightBack");
+        DcMotor leftBack = hardwareMap.get(DcMotor.class, "LeftBack");
+        DcMotor rightBack = hardwareMap.get(DcMotor.class, "RightBack");
         Shooter = hardwareMap.get(DcMotor.class, "Shooter");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
-        LeftFront = hardwareMap.get(DcMotor.class, "LeftFront");
-        RightFront = hardwareMap.get(DcMotor.class, "RightFront");
+        DcMotor leftFront = hardwareMap.get(DcMotor.class, "LeftFront");
+        DcMotor rightFront = hardwareMap.get(DcMotor.class, "RightFront");
 
         // Reverse right-side motors if mounted opposite to left-side motors
-        RightBack.setDirection(DcMotor.Direction.REVERSE);
-        LeftBack.setDirection(DcMotor.Direction.FORWARD);
+        rightBack.setDirection(DcMotor.Direction.REVERSE);
+        leftBack.setDirection(DcMotor.Direction.FORWARD);
 
-        LeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        RightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        LeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        RightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -64,10 +57,10 @@ public class XboxMotorControl extends LinearOpMode {
                 rightPower /= maxPower;
             }
 
-            LeftBack.setPower(leftPower);
-            LeftFront.setPower(leftPower);
-            RightBack.setPower(rightPower);
-            RightFront.setPower(rightPower);
+            leftBack.setPower(leftPower);
+            leftFront.setPower(leftPower);
+            rightBack.setPower(rightPower);
+            rightFront.setPower(rightPower);
 
             // Single press / rising-edge detection for shooter
             boolean currentRightStickY = gamepad1.right_stick_y > 0.5;
