@@ -3,100 +3,100 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+/*
+   Left stick            drive and strafe
+   Left / right trigger  turn left / right
+   Right bumper          shooter on/off
+   Left bumper           intake on/off
+   B (hold)              reverse intake to clear a jam
+ */
 @TeleOp(name = "Xbox Motor Control", group = "Drive")
 public class XboxMotorControl extends LinearOpMode {
 
-    private DcMotor Shooter;
-    private DcMotor Intake;
+    // Tuning values
+    private static final double SHOOTER_POWER = -0.8;
+    private static final double INTAKE_POWER = 1.0;
+    private static final double STRAFE_CORRECTION = 1.1;
 
-    private boolean shooter_on = false;
-    private boolean intake_on = false;
+    private DcMotor leftFront, rightFront, leftBack, rightBack;
+    private DcMotor shooter, intake;
 
-    private boolean lastRightStickY = false;
-    private boolean lastRightStickX = false;
+    private boolean shooterOn = false;
+    private boolean intakeOn = false;
 
     @Override
     public void runOpMode() {
-        DcMotor leftBack = hardwareMap.get(DcMotor.class, "LeftBack");
-        DcMotor rightBack = hardwareMap.get(DcMotor.class, "RightBack");
-        Shooter = hardwareMap.get(DcMotor.class, "Shooter");
-        Intake = hardwareMap.get(DcMotor.class, "Intake");
-        DcMotor leftFront = hardwareMap.get(DcMotor.class, "LeftFront");
-        DcMotor rightFront = hardwareMap.get(DcMotor.class, "RightFront");
-
-        // Reverse right-side motors if mounted opposite to left-side motors
-        rightBack.setDirection(DcMotor.Direction.REVERSE);
-        leftBack.setDirection(DcMotor.Direction.FORWARD);
-
-        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        initHardware();
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
         waitForStart();
 
+        gamepad1.rightBumperWasPressed();
+        gamepad1.leftBumperWasPressed();
+
         while (opModeIsActive()) {
-            // Forward/backward is inverted on FTC gamepads (-left_stick_y = forward)
-            double drive = -gamepad1.left_stick_y;
-            double turn = gamepad1.left_stick_x;
+            drive();
+            controlShooter();
+            controlIntake();
 
-
-            double leftPower = drive + turn;
-            double rightPower = drive - turn;
-
-            double maxPower = Math.max(Math.abs(leftPower), Math.abs(rightPower));
-            if (maxPower > 1.0) {
-                leftPower /= maxPower;
-                rightPower /= maxPower;
-            }
-
-            leftBack.setPower(leftPower);
-            leftFront.setPower(leftPower);
-            rightBack.setPower(rightPower);
-            rightFront.setPower(rightPower);
-
-            // Single press / rising-edge detection for shooter
-            boolean currentRightStickY = gamepad1.right_stick_y > 0.5;
-            if (currentRightStickY && !lastRightStickY) {
-                shootBall();
-            }
-            lastRightStickY = currentRightStickY;
-
-            // Single press / rising-edge detection for intake
-            boolean currentRightStickX = gamepad1.right_stick_x > 0.5;
-            if (currentRightStickX && !lastRightStickX) {
-                inTake();
-            }
-            lastRightStickX = currentRightStickX;
-            }
-        }
-
-    public void shootBall() {
-        if (!shooter_on) {
-            shooter_on = true;
-            Shooter.setPower(0.8);
-        }
-        else {
-            shooter_on = false;
-            Shooter.setPower(0);
+            telemetry.addData("Shooter", shooterOn ? "ON" : "off");
+            telemetry.addData("Intake", gamepad1.b ? "REVERSE" : (intakeOn ? "ON" : "off"));
+            telemetry.update();
         }
     }
 
-    public void inTake() {
-        if (!intake_on) {
-            intake_on = true;
-            Intake.setPower(1);
+    private void initHardware() {
+        leftFront = hardwareMap.get(DcMotor.class, "LeftFront");
+        rightFront = hardwareMap.get(DcMotor.class, "RightFront");
+        leftBack = hardwareMap.get(DcMotor.class, "LeftBack");
+        rightBack = hardwareMap.get(DcMotor.class, "RightBack");
+        shooter = hardwareMap.get(DcMotor.class, "Shooter");
+        intake = hardwareMap.get(DcMotor.class, "Intake");
+
+        leftFront.setDirection(DcMotor.Direction.FORWARD);
+        leftBack.setDirection(DcMotor.Direction.FORWARD);
+        rightFront.setDirection(DcMotor.Direction.REVERSE);
+        rightBack.setDirection(DcMotor.Direction.REVERSE);
+
+        for (DcMotor motor : new DcMotor[] {leftFront, rightFront, leftBack, rightBack, intake}) {
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
-        else {
-            intake_on = false;
-            Intake.setPower(0);
+        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+    }
+
+    private void drive() {
+        double forward = -gamepad1.left_stick_y;
+        double strafe = gamepad1.left_stick_x * STRAFE_CORRECTION;
+        double turn = gamepad1.right_trigger - gamepad1.left_trigger;
+
+
+        double scale = Math.max(1.0, Math.abs(forward) + Math.abs(strafe) + Math.abs(turn));
+
+        leftFront.setPower((forward + strafe + turn) / scale);
+        rightFront.setPower((forward - strafe - turn) / scale);
+        leftBack.setPower((forward - strafe + turn) / scale);
+        rightBack.setPower((forward + strafe - turn) / scale);
+    }
+
+    private void controlShooter() {
+        if (gamepad1.rightBumperWasPressed()) {
+            shooterOn = !shooterOn;
+        }
+        shooter.setPower(shooterOn ? SHOOTER_POWER : 0);
+    }
+
+    private void controlIntake() {
+        if (gamepad1.leftBumperWasPressed()) {
+            intakeOn = !intakeOn;
+        }
+
+        if (gamepad1.b) {
+            intake.setPower(-INTAKE_POWER);
+        } else {
+            intake.setPower(intakeOn ? INTAKE_POWER : 0);
         }
     }
 }
