@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 /*
  * Controls (gamepad1):
  *   Left stick            drive and strafe
- *   Left / right trigger  turn left / right
+ *   Right stick (sideways) rotate left / right
  *   Right bumper          shooter on/off
  *   Left bumper           intake on/off
  *   B (hold)              reverse intake to clear a jam
@@ -36,8 +36,8 @@ public class XboxMotorControl extends LinearOpMode {
         waitForStart();
 
         // Throw away any bumper presses made before START
-        gamepad1.rightBumperWasPressed();
-        gamepad1.leftBumperWasPressed();
+        gamepad2.rightBumperWasPressed();
+        gamepad2.leftBumperWasPressed();
 
         while (opModeIsActive()) {
             drive();
@@ -82,7 +82,7 @@ public class XboxMotorControl extends LinearOpMode {
 
         double forward = -gamepad1.left_stick_y; // stick up reads negative
         double strafe = gamepad1.left_stick_x * STRAFE_CORRECTION;
-        double turn = gamepad1.right_trigger - gamepad1.left_trigger;
+        double turn = gamepad1.right_stick_x;
 
         // Scale all four together so none goes past 1.0
         double scale = Math.max(1.0, Math.abs(forward) + Math.abs(strafe) + Math.abs(turn));
@@ -94,14 +94,14 @@ public class XboxMotorControl extends LinearOpMode {
     }
 
     private void controlShooter() {
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad2.rightBumperWasPressed()) {
             shooterOn = !shooterOn;
         }
         shooter.setPower(shooterOn ? SHOOTER_POWER : 0);
     }
 
     private void controlIntake() {
-        if (gamepad1.leftBumperWasPressed()) {
+        if (gamepad2.leftBumperWasPressed()) {
             intakeOn = !intakeOn;
         }
 
